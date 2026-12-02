@@ -128,6 +128,131 @@ The |matlab| function for calculating the modified cumulative Weibull failure di
 The |matlab| function for calculating the complementary cumulative modified Weibull survival distribution is:
 `weibull_modified_cdf_survival.m <https://github.com/DavidMercier/PopIn/blob/master/matlab_code/statistics/weibull/weibull_modified_cdf_survival.m>`_.
 
+.. _popin_energy_balance:
+
+Pop-in length and energy balance
+################################
+
+For user-confirmed samples :math:`i` to :math:`j`, PopIn calculates the
+penetration length :math:`\Delta h=h_j-h_i` and the applied work
+
+.. math::
+
+   W_\mathrm{ext}=\int_{h_i}^{h_j}P\,\mathrm{d}h .
+
+The integral uses all samples in acquisition order (trapezoidal integration),
+including any small unloading segments. The length is a penetration increment,
+**not a crack length**. Detector extrema do not establish burst boundaries.
+
+If an independent estimate of the stored elastic energy change is supplied,
+the quasi-static dissipated energy is
+
+.. math::
+
+   Q=W_\mathrm{ext}-(U_\mathrm{after}-U_\mathrm{before}) .
+
+This balance assumes negligible kinetic energy and other unaccounted energy
+transfers. Instrument compliance, dynamic overshoot and depth resolution can
+invalidate it. Negative inferred dissipation is rejected rather than clipped.
+Neither zero elastic change nor purely fracture-related dissipation is assumed.
+
+With an explicitly supplied fracture fraction :math:`0\leq\eta\leq1` and
+incremental projected fracture area :math:`\Delta A>0`, the optional estimate is
+
+.. math::
+
+   W_\mathrm{fracture}=\eta Q,\qquad
+   G_\mathrm{est}=\frac{W_\mathrm{fracture}}{\Delta A},\qquad
+   K_\mathrm{est}=\sqrt{E'G_\mathrm{est}} .
+
+Here :math:`E'=E` in plane stress and :math:`E'=E/(1-\nu^2)` in plane strain.
+The area convention is projected crack extension (e.g. thickness times crack
+advance for a through-thickness crack), **not the sum of both new crack faces**.
+No crack geometry, area or fracture fraction is inferred from penetration.
+The equivalent energy per area is reported as ``Gc_J_m2`` in the exported table;
+the name does not establish that a critical fracture condition was measured.
+
+This conversion requires homogeneous isotropic mode-I linear-elastic fracture
+mechanics, an independently justified fracture mechanism, energy partition and
+constraint. It is not automatically applicable to coating/substrate interfaces,
+mixed-mode cracks, substrate plasticity, dislocation pop-ins or delamination.
+It is a **conditional estimate, not a validated measurement of** :math:`K_\mathrm{Ic}`.
+The GUI's spherical-indentation settings do not by themselves establish LEFM
+validity. Missing physical inputs leave the corresponding outputs uncalculated.
+
+The indentation-fracture papers linked in `issue #6
+<https://github.com/DavidMercier/PopIn/issues/6>`_ discuss specific mechanisms and
+geometries: `Li et al. (1997) <https://doi.org/10.1016/S1359-6454(97)00143-2>`_,
+`Li and Bhushan (1998) <https://doi.org/10.1016/S0040-6090(97)00788-8>`_,
+the `2012 thin-coating review <https://doi.org/10.1088/0022-3727/45/20/203001>`_,
+and a `2015 scratch/coating study <https://doi.org/10.1016/j.wear.2015.01.081>`_.
+This initial workflow implements the explicit energy balance above, not an
+unverified geometry-specific equation from those papers.
+
+**GUI workflow**
+
+After running calculations, click **Pop-in energy / KIc** and choose a curve.
+Inspect displacement and load against the cleaned sample index in the preview.
+Confirm the start and end samples of the complete burst. The suggested start
+uses the first detected peak as a hint only; the end sample must be supplied.
+Derivative peaks are not automatic burst boundaries. The nonmodal input dialog
+allows zooming and inspecting the preview before confirming the interval.
+Click any **blue input label** to open its explanation in a separate help window.
+Each link explains the term, units, required values and how to obtain the input;
+opening help does not submit the form or change entered values. Help is included
+with the toolbox and does not require the documentation website to be published.
+Samples are numbered after the current depth crop.
+Enter **whole-number sample indices**, not displacement values in nm: for example,
+samples ``39`` and ``41``, not their depths ``7.7997`` and ``17.8037``.
+Both fields are required, with ``1 <= start < end <= number of samples``.
+Invalid boundaries display an explanation and reopen the dialog with all entered
+values preserved for correction; they are never silently rounded.
+
+The result window highlights the chosen interval and reports its penetration
+length (nm) and trapezoidal applied work (nJ). **Extract another interval** lets
+you review a different burst or revise the boundaries. Existing CDF/PDF results
+and fitting parameters are not changed.
+
+Leave unknown energy inputs blank: no dissipation or toughness is inferred from
+missing information. Dissipation requires an independently estimated change in
+stored elastic energy, entered as ``U_after - U_before`` in nJ. Entering zero is
+an explicit assumption, not a measured default. A conditional toughness estimate
+also requires the incremental projected crack area (um^2), the fraction of
+dissipation allocated to fracture (0 to 1), specimen modulus (GPa), Poisson's
+ratio, and plane-stress or plane-strain constraint. The material values are
+prefilled from the GUI for review; they must describe the cracking material.
+Supplying either fracture area or fracture fraction requires all three energy
+inputs (elastic energy change, fracture area and fracture fraction). If any are
+missing, the GUI lists them and reopens the form with your entries preserved.
+For dissipation only, supply elastic energy change and leave **both** fracture
+area and fracture fraction blank. For applied work only, leave all three blank.
+Do not invent values for unknown inputs just to obtain a toughness estimate.
+
+The **Elastic energy change** and **Incremental projected fracture area** links
+include these **illustrative examples, not measured or suggested values for your
+sample**:
+
+* Elastic energy change ``-0.0001`` nJ means 0.1 pJ of stored elastic energy is
+  released; ``0.0002`` nJ means stored elastic energy increases by 0.2 pJ.
+  Entering ``0`` assumes no change and is not a substitute for an unknown value.
+  For applied work of 0.000605 nJ and an assumed elastic energy change of
+  -0.0001 nJ, the arithmetic gives dissipation
+  ``0.000605 - (-0.0001) = 0.000705`` nJ. The correction must still come from an
+  independently justified model or measurement.
+* For a suitable through-thickness film-crack geometry, new projected area may
+  be modelled as film thickness times total newly formed crack length.
+  A 40 nm (0.04 um) film with 1 um of new crack length gives ``0.04`` um^2;
+  2 um gives ``0.08`` um^2. Do not double the area for the two crack faces or
+  substitute penetration length for crack length. Delamination requires a
+  different area geometry.
+
+Leave unknown quantities blank rather than adopting these example values.
+
+**Export event CSV** saves the current event, curve number, source path, interval,
+energy inputs, stress state and results. Unknown numerical quantities are NaN
+in the CSV and shown as ``not calculated`` in the table. Each window represents
+one event; export it before closing if you want to retain it.
+
 .. _dislocation_nucleation:
 
 Dislocation nucleation
@@ -274,131 +399,6 @@ and other experimental parameters, such as indenter shape and grain-boundary inc
 
 The `STABiX MATLAB toolbox <https://github.com/stabix/stabix>`_
 was developed to analyze slip transmission in a bicrystal [#Mercier_2015]_, [#StabixDoc_2015]_, and [#StabixRepo_2015]_.
-
-.. _popin_energy_balance:
-
-Pop-in length and energy balance
-################################
-
-For user-confirmed samples :math:`i` to :math:`j`, PopIn calculates the
-penetration length :math:`\Delta h=h_j-h_i` and the applied work
-
-.. math::
-
-   W_\mathrm{ext}=\int_{h_i}^{h_j}P\,\mathrm{d}h .
-
-The integral uses all samples in acquisition order (trapezoidal integration),
-including any small unloading segments. The length is a penetration increment,
-**not a crack length**. Detector extrema do not establish burst boundaries.
-
-If an independent estimate of the stored elastic energy change is supplied,
-the quasi-static dissipated energy is
-
-.. math::
-
-   Q=W_\mathrm{ext}-(U_\mathrm{after}-U_\mathrm{before}) .
-
-This balance assumes negligible kinetic energy and other unaccounted energy
-transfers. Instrument compliance, dynamic overshoot and depth resolution can
-invalidate it. Negative inferred dissipation is rejected rather than clipped.
-Neither zero elastic change nor purely fracture-related dissipation is assumed.
-
-With an explicitly supplied fracture fraction :math:`0\leq\eta\leq1` and
-incremental projected fracture area :math:`\Delta A>0`, the optional estimate is
-
-.. math::
-
-   W_\mathrm{fracture}=\eta Q,\qquad
-   G_\mathrm{est}=\frac{W_\mathrm{fracture}}{\Delta A},\qquad
-   K_\mathrm{est}=\sqrt{E'G_\mathrm{est}} .
-
-Here :math:`E'=E` in plane stress and :math:`E'=E/(1-\nu^2)` in plane strain.
-The area convention is projected crack extension (e.g. thickness times crack
-advance for a through-thickness crack), **not the sum of both new crack faces**.
-No crack geometry, area or fracture fraction is inferred from penetration.
-The equivalent energy per area is reported as ``Gc_J_m2`` in the exported table;
-the name does not establish that a critical fracture condition was measured.
-
-This conversion requires homogeneous isotropic mode-I linear-elastic fracture
-mechanics, an independently justified fracture mechanism, energy partition and
-constraint. It is not automatically applicable to coating/substrate interfaces,
-mixed-mode cracks, substrate plasticity, dislocation pop-ins or delamination.
-It is a **conditional estimate, not a validated measurement of** :math:`K_\mathrm{Ic}`.
-The GUI's spherical-indentation settings do not by themselves establish LEFM
-validity. Missing physical inputs leave the corresponding outputs uncalculated.
-
-The indentation-fracture papers linked in `issue #6
-<https://github.com/DavidMercier/PopIn/issues/6>`_ discuss specific mechanisms and
-geometries: `Li et al. (1997) <https://doi.org/10.1016/S1359-6454(97)00143-2>`_,
-`Li and Bhushan (1998) <https://doi.org/10.1016/S0040-6090(97)00788-8>`_,
-the `2012 thin-coating review <https://doi.org/10.1088/0022-3727/45/20/203001>`_,
-and a `2015 scratch/coating study <https://doi.org/10.1016/j.wear.2015.01.081>`_.
-This initial workflow implements the explicit energy balance above, not an
-unverified geometry-specific equation from those papers.
-
-**GUI workflow**
-
-After running calculations, click **Pop-in energy / KIc** and choose a curve.
-Inspect displacement and load against the cleaned sample index in the preview.
-Confirm the start and end samples of the complete burst. The suggested start
-uses the first detected peak as a hint only; the end sample must be supplied.
-Derivative peaks are not automatic burst boundaries. The nonmodal input dialog
-allows zooming and inspecting the preview before confirming the interval.
-Click any **blue input label** to open its explanation in a separate help window.
-Each link explains the term, units, required values and how to obtain the input;
-opening help does not submit the form or change entered values. Help is included
-with the toolbox and does not require the documentation website to be published.
-Samples are numbered after the current depth crop.
-Enter **whole-number sample indices**, not displacement values in nm: for example,
-samples ``39`` and ``41``, not their depths ``7.7997`` and ``17.8037``.
-Both fields are required, with ``1 <= start < end <= number of samples``.
-Invalid boundaries display an explanation and reopen the dialog with all entered
-values preserved for correction; they are never silently rounded.
-
-The result window highlights the chosen interval and reports its penetration
-length (nm) and trapezoidal applied work (nJ). **Extract another interval** lets
-you review a different burst or revise the boundaries. Existing CDF/PDF results
-and fitting parameters are not changed.
-
-Leave unknown energy inputs blank: no dissipation or toughness is inferred from
-missing information. Dissipation requires an independently estimated change in
-stored elastic energy, entered as ``U_after - U_before`` in nJ. Entering zero is
-an explicit assumption, not a measured default. A conditional toughness estimate
-also requires the incremental projected crack area (um^2), the fraction of
-dissipation allocated to fracture (0 to 1), specimen modulus (GPa), Poisson's
-ratio, and plane-stress or plane-strain constraint. The material values are
-prefilled from the GUI for review; they must describe the cracking material.
-Supplying either fracture area or fracture fraction requires all three energy
-inputs (elastic energy change, fracture area and fracture fraction). If any are
-missing, the GUI lists them and reopens the form with your entries preserved.
-For dissipation only, supply elastic energy change and leave **both** fracture
-area and fracture fraction blank. For applied work only, leave all three blank.
-Do not invent values for unknown inputs just to obtain a toughness estimate.
-
-The **Elastic energy change** and **Incremental projected fracture area** links
-include these **illustrative examples, not measured or suggested values for your
-sample**:
-
-* Elastic energy change ``-0.0001`` nJ means 0.1 pJ of stored elastic energy is
-  released; ``0.0002`` nJ means stored elastic energy increases by 0.2 pJ.
-  Entering ``0`` assumes no change and is not a substitute for an unknown value.
-  For applied work of 0.000605 nJ and an assumed elastic energy change of
-  -0.0001 nJ, the arithmetic gives dissipation
-  ``0.000605 - (-0.0001) = 0.000705`` nJ. The correction must still come from an
-  independently justified model or measurement.
-* For a suitable through-thickness film-crack geometry, new projected area may
-  be modelled as film thickness times total newly formed crack length.
-  A 40 nm (0.04 um) film with 1 um of new crack length gives ``0.04`` um^2;
-  2 um gives ``0.08`` um^2. Do not double the area for the two crack faces or
-  substitute penetration length for crack length. Delamination requires a
-  different area geometry.
-
-Leave unknown quantities blank rather than adopting these example values.
-
-**Export event CSV** saves the current event, curve number, source path, interval,
-energy inputs, stress state and results. Unknown numerical quantities are NaN
-in the CSV and shown as ``not calculated`` in the table. Each window represents
-one event; export it before closing if you want to retain it.
 
 .. _film_fracture:
 
