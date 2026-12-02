@@ -1,7 +1,7 @@
 %% Copyright 2014 MERCIER David
 function openfile_popin
 %% Function used to open a data file and assign experimental results to variables
-gui = guidata(gcf);
+gui = set_popin_analysis_ready(gcf, false);
 gui.raw_data = struct();
 
 %% Open window to select file

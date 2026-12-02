@@ -100,6 +100,18 @@ is missing. In MATLAB Online, verify the license selected for the session
 and restart the session after changing toolbox access. Restart PopIn after
 correcting the installation or license so its fitting mode is checked again.
 
+For ``lsqcurvefit``, ``MaxIter_value`` in the numerics YAML config sets both
+the iteration and function-evaluation budgets (10,000 by default). Setting
+only the iteration limit leaves MATLAB's much smaller default evaluation
+budget in place. If fitting still stops without convergence, PopIn warns
+that the displayed fit is provisional; increasing a budget does not guarantee
+a valid fit. Check the detection settings, samples and model suitability.
+The default function and step tolerances are ``1e-10`` rather than ``1e-20``,
+which is below useful double-precision accuracy. Weibull and modified Weibull
+models use their real-valued support: CDF zero (survival one) at nonpositive
+critical values. Those measured values are retained, not made positive or
+discarded, and a warning requests checking the baseline and detection settings.
+
 On current MATLAB releases, PopIn uses the supported figure ``Icon``
 property rather than the removed ``JavaFrame`` property. Older desktop
 releases retain the legacy icon implementation; environments without
@@ -108,10 +120,14 @@ either icon API keep the default icon and display a warning.
 * The following window opens:
 
 .. figure:: ./_pictures/GUI_Main_Window_empty.png
-   :scale: 30 %
+   :width: 100%
    :align: center
+   :alt: Empty PopIn GUI with gray mapping and energy buttons above HELP and SAVE.
    
-   *Screenshot of the main window of the PopIn toolbox.*
+   *Main window before import. The mapping and energy buttons are gray.*
+
+The static screenshots in this guide were captured in MATLAB Online.
+Window decorations can differ in desktop MATLAB.
 
 * Import your (nano)indentation results by pressing **Select file**. The toolbox accepts `.xls` files from MTS software and requires at least 20 indentation tests for statistical analysis.
   Worksheets are read by name, so import also works in MATLAB Online's
@@ -124,6 +140,12 @@ either icon API keep the default icon and display a warning.
   after an input error without reloading the workbook.
 * Set the units and the criterion for detecting pop-in events.
 * Once the dataset is loaded and the parameters are set, run the calculations by pressing the green **RUN CALCULATIONS and PLOT** button.
+  The **2D mechanical map** and **Pop-in energy / KIc** buttons are located
+  directly above **HELP** and **SAVE**. They turn green when pop-in
+  calculations and plotting finish, and reset to gray on a new import or
+  calculation attempt. Green indicates that pop-in results are ready, not
+  that the CDF fit has converged. The map can still be opened directly after
+  import.
 * The load-displacement curves and selected cumulative distribution function (CDF) are plotted in the left and right graphs, respectively.
 * Tick **PDF** above the right-hand plot to overlay a probability-density
   histogram of the selected pop-in load or displacement samples. The CDF
@@ -151,29 +173,164 @@ either icon API keep the default icon and display a warning.
       cumulativeFunction: [1x1 struct]    % CDF fit results
 
 .. figure:: ./_pictures/GUI_select_segment.png
-   :scale: 40 %
+   :width: 230px
    :align: center
+   :alt: End-segment selector with Hold Segment Type selected.
    
-   *File selector.*
+   *End-segment selection for the example workbook.*
 
 .. figure:: ./_pictures/GUI_Main_Window.png
-   :scale: 30 %
+   :width: 100%
    :align: center
+   :alt: PopIn results with Weibull CDF and green mapping and energy buttons.
    
-   *Load-displacement curves and the Weibull cumulative distribution function after data loading.*
+   *Load-displacement curves and fitted Weibull CDF after calculations.
+   The mapping and energy buttons above HELP and SAVE are green.*
    
 .. figure:: ./_pictures/GUI_Main_Window_survival.png
-   :scale: 30 %
+   :width: 100%
    :align: center
+   :alt: PopIn main window with the Weibull survival model selected.
    
    *Load-displacement curves and the Weibull survival function.*
    
 .. figure:: ./_pictures/GUI_Main_Window_chechenin.png
-   :scale: 30 %
+   :width: 100%
    :align: center
+   :alt: PopIn main window with the Chechenin mortal model selected.
    
    *Load-displacement curves and the modified Weibull cumulative distribution function (Chechenin's model).*
-   
+
+MATLAB Online messages and troubleshooting
+###########################################
+
+``ans = logical 1`` after launching the toolbox and a printed ``Figure``
+object after opening a map are return values, not errors. Use a semicolon
+when calling functions to suppress this display, for example ``demo;``.
+
+``Local minimum possible`` is a solver stopping message, not the
+function-evaluation-limit failure. For Optimization Toolbox fits, select the
+main PopIn window, not a map or energy window, then inspect:
+
+.. code-block:: matlab
+
+   gui = guidata(gcf);
+   gui.cumulativeFunction.exitflag
+   gui.cumulativeFunction.output
+
+A positive exit flag means the solver met a stopping criterion; it does not
+validate the physical model or detected events. A nonpositive flag triggers
+``PopIn:FitNotConverged`` and the plotted fit must be treated as provisional.
+Green mapping and energy buttons indicate completed pop-in calculations,
+not successful CDF convergence.
+
+``PopIn:NonpositiveCriticalValues`` identifies detected loads or displacements
+at or below zero. Fractional powers of negative values would make the old
+Weibull expression complex. The models now evaluate their real-valued support
+while retaining the measured values. Review baseline correction, the depth
+crop and event detection before interpreting the fit; do not make measurements
+positive or discard them merely to remove the warning.
+
+An ``Invalid text character`` or ``MATLAB:scriptNotAFunction`` error after an
+upload requires checking the deployed source and MATLAB path. MATLAB Online
+can retain an unreadable or stale file after an archive replacement. First
+check the file named in the error, for example:
+
+.. code-block:: matlab
+
+   which popin_map_gui -all
+   source = fileread(which('popin_map_gui'));
+   assert(~isempty(source), 'The deployed source is empty or unreadable.');
+
+If the file is empty, corrupted, or still loads incorrectly, upload a fresh
+copy of that original ``.m`` file from the repository and replace the affected
+copy. Do not overwrite experimental workbooks or sample metadata. Then clear
+the affected function and refresh MATLAB's function cache:
+
+.. code-block:: matlab
+
+   clear popin_map_gui
+   rehash
+
+Use the function named in your error if it is not ``popin_map_gui``. From the
+toolbox root, the focused regression checks can then be run with:
+
+.. code-block:: matlab
+
+   results = runtests({fullfile('tests', 'test_runtime_compatibility.m'), ...
+                      fullfile('tests', 'test_popin_map.m')});
+   assertSuccess(results);
+
+These check button layout and readiness, real-valued Weibull fitting with
+nonpositive inputs when Optimization Toolbox is available, square and
+serpentine grids, unused pixels, and map parameter switching.
+
+2D mechanical maps
+###################
+
+After importing a workbook, press **2D mechanical map**. Enter the number of
+**X pixels (columns)** and **Y pixels (rows)**, then choose raster or serpentine
+acquisition order. The dialog suggests a near-square layout: for example,
+50 curves default to 8 X pixels by 7 Y pixels, rather than a single row.
+Use your actual acquisition dimensions when known, such as 10 by 5.
+Their product must accommodate all imported curves; extra pixels remain
+blank (gray/NaN) and are not counted as curves without a pop-in.
+Pixels are displayed as squares. The first imported curve
+is at the top-left pixel. Raster fills each row left to right; serpentine
+reverses every second row. Rows progress downwards. Coordinates are grid
+indices, not measured physical positions. Curves fill the grid consecutively
+in acquisition order: empty or unmatched worksheets are skipped
+by the importer and have no placeholder pixel.
+
+.. figure:: ./_pictures/GUI_Mechanical_Map_grid.png
+   :width: 360px
+   :align: center
+   :alt: Mechanical map dialog asking for 8 X pixels and 7 Y pixels for 50 curves.
+
+   *X/Y grid dimensions for 50 imported curves. Confirm the dimensions,
+   then select raster or serpentine acquisition order.*
+
+The new window has a **Mapped parameter** popup menu for:
+
+* Pop-in presence (0 = absent, 1 = present).
+* Number of detected pop-ins.
+* First-peak displacement jump: ``h(i+1) - h(i)`` at the first detected peak.
+  This automatic, single-sample estimate is **not the full burst length**.
+  Review complete burst boundaries with **Pop-in energy / KIc** when needed.
+* Critical load and critical displacement at the first detected peak.
+
+.. figure:: ./_pictures/GUI_Mechanical_Map.png
+   :width: 100%
+   :align: center
+   :alt: Critical-load map with 8 columns, 7 rows, square pixels and 6 unused gray cells.
+
+   *First-pop-in critical load selected in the map popup. This example uses
+   an illustrative 8 by 7 raster layout for 50 curves; the six unused cells
+   are gray. Use the actual acquisition dimensions for a physical map.*
+
+Each pixel represents one curve, without interpolation or sorting by critical
+value. Maps use the current detection criterion, delta, units and depth bounds
+(inclusive minimum, exclusive maximum) from the main window, regardless of
+the first/second-event or critical-parameter selection for the CDF.
+No statistical fit or prior **RUN CALCULATIONS and PLOT** is required.
+Curves with no event have zero presence and count, and gray/NaN event-valued
+pixels, never fabricated critical values. Unused grid pixels are also gray.
+A constant finite detection signal
+has no peaks. Invalid thresholds, non-finite detection signals and depth crops
+with fewer than three finite samples report an error identifying the curve,
+rather than labeling a failed calculation as absence.
+
+Maps are snapshots: changing the popup redraws the same calculated data and
+does not modify the main GUI or CDF. Reopen the map after changing detection
+settings or importing a different workbook. The figure's standard save
+controls can save the displayed map. For a known layout, the same window can
+also be opened from MATLAB (order 1 = raster, 2 = serpentine):
+
+.. code-block:: matlab
+
+   main = gcf;  % the main PopIn window
+   popin_map_gui(main, 5, 10, 2);
+
 Pop-in length, work and conditional fracture estimate
 ######################################################
 

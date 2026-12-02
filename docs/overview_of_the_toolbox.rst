@@ -4,22 +4,37 @@
 .. include:: includes.rst
 
 .. figure:: ./_pictures/GUI_Main_Window_overview.png
-   :scale: 65 %
+   :width: 100%
    :align: center
+   :alt: Current PopIn GUI with load-displacement curves, fitted CDF and green analysis buttons.
 
-* 1) Import your (nano)indentation results. See the `example file <http://popin.readthedocs.org/en/latest/examples.html>`_.
+   *PopIn in MATLAB Online after calculations.*
 
-* 2) Set the units, pop-in detection criterion, experiment temperature, minimum and maximum indentation depths, and pop-in event to analyze. Then select the critical parameter for the Weibull distribution.
+* **Import:** load your (nano)indentation results with **Select file**.
+  See the `example file <http://popin.readthedocs.org/en/latest/examples.html>`_.
 
-* 3) Run the calculations and plot results.
+* **Analysis settings:** set the units, detection criterion, temperature,
+  depth bounds, pop-in event and critical parameter, then select the CDF model.
 
-* 4) Set the plots.
+* **Run:** press **RUN CALCULATIONS and PLOT**.
 
-* 5) Save an image of the main interface or close it.
+* **Plot controls:** choose axes, grid, Hertz fit, CDF reference lines, legend
+  location, and the optional PDF overlay.
 
-* 6) Load-displacement curves showing pop-in events and the Hertz fit.
+* **Maps and energy:** the **2D mechanical map** and **Pop-in energy / KIc**
+  buttons sit directly above **HELP** and **SAVE**. They turn green when
+  calculations finish, and reset to gray on import or recalculation.
+  Mapping can also be opened after import without running a statistical fit.
+  Enter X/Y pixel counts and choose the mapped parameter in the new window.
 
-* 7) Cumulative distribution of the pop-in.
+* **Help, save and quit:** open the guide, save an image and fit results, or
+  close the interface.
+
+* **Left graph:** load-displacement curves with detected events and Hertz fit.
+
+* **Right graph:** empirical pop-in distribution and selected fitted model.
+  Green analysis buttons do not guarantee that the CDF solver converged;
+  review any warnings before interpreting the fit.
 
 ..  note::
     You can modify the YAML configuration files directly from this interface's menu.

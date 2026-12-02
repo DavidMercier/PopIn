@@ -17,11 +17,15 @@ With this Matlab toolbox, it is possible to:
    * plot cumulative distributions (Weibull or time- and temperature-dependent) of the first or second pop-in, with an optional
      probability-density histogram;
    * calculate pop-in work and, when the required inputs are available,
-     dissipation and a conditional fracture-toughness estimate.
+     dissipation and a conditional fracture-toughness estimate;
+   * display square-pixel 2D maps of pop-in presence, count, first-peak
+     displacement jump, critical load or critical displacement, with selectable
+     X/Y dimensions and raster or serpentine acquisition order.
 
 .. figure:: ./_pictures/GUI_Main_Window_overview.png
-   :scale: 35 %
+   :width: 100%
    :align: center
+   :alt: PopIn GUI with completed calculations and green mapping and energy buttons.
    
    *Screenshot of the main window of the PopIn toolbox.*
 

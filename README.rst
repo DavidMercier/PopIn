@@ -12,6 +12,13 @@ The MATLAB graphical user interface can:
     * detect and analyze the first or second pop-in using Weibull, modified Weibull, or time- and temperature-dependent Mason distributions, including survival functions;
     * overlay a probability-density histogram (PDF) on the cumulative distribution plot;
     * calculate pop-in work and, when the required measured inputs are provided, estimate dissipation and fracture toughness.
+    * display regular-grid 2D mechanical maps of pop-in presence, count,
+      first-peak displacement jump, critical load and critical displacement.
+
+The mapping and energy buttons sit above **HELP / SAVE** and turn green after
+calculations, resetting to gray on import or recalculation. See the
+`GUI guide <docs/getting_started.rst#how-to-use-the-gui-for-pop-in-analysis-of-indentation-tests>`_
+for static screenshots, map setup and MATLAB Online troubleshooting.
 
 Python notebook
 ----------------

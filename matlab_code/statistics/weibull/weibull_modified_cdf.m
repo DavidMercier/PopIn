@@ -7,7 +7,7 @@ gui = guidata(gcf);
 gui.cumulativeFunction.xdata_cdf = xdata_fit;
 
 % Model (mortal function)
-weibull_cdf_m = @(p,x) (1 - exp(-log(2) .* ((x./p(2)).^p(1))));
+weibull_cdf_m = @(p,x) (1 - exp(-log(2) .* ((max(x, 0)./p(2)).^p(1))));
 
 % Make a starting guess of coefficients p(1) and p(2)
 % p(1) = Weibull modulus --> 10 when good homogeneity in size defect distribution
@@ -35,9 +35,7 @@ else
 end
 
     function [sse, FittedCurve] = LMS(params)
-        p(1) = params(1);
-        p(2) = params(2);
-        FittedCurve = (1 - exp(-log(2) .* ((gui.cumulativeFunction.xdata_cdf./p(2)).^p(1))));
+        FittedCurve = weibull_cdf_m(params, gui.cumulativeFunction.xdata_cdf);
         ErrorVector = FittedCurve - ydata_fit;
         sse = sum(ErrorVector .^ 2);
     end
@@ -48,8 +46,7 @@ gui.cumulativeFunction.coefEsts(2) = ...
     real(gui.cumulativeFunction.coefEsts(2));
 
 gui.cumulativeFunction.ydata_cdf = ...
-    (1 - exp(-log(2) .* (gui.cumulativeFunction.xdata_cdf./gui.cumulativeFunction.coefEsts(2)) ...
-    .^ gui.cumulativeFunction.coefEsts(1)));
+    weibull_cdf_m(gui.cumulativeFunction.coefEsts, gui.cumulativeFunction.xdata_cdf);
 
 guidata(gcf, gui);
 

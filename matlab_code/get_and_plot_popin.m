@@ -1,7 +1,7 @@
 %% Copyright 2014 MERCIER David
 function get_and_plot_popin
 %% Function used to get and plot data
-gui = guidata(gcf);
+gui = set_popin_analysis_ready(gcf, false);
 
 if gui.flag.flag_data == 0
     errorLoadingData;
@@ -44,87 +44,20 @@ else
                     end
                 end
                 
-                % Calculation of 1st difference = diff(h)
-                % First derivative
-                gui.data(ii_sheet).data_dh_cleaned = ...
-                    diff(gui.data(ii_sheet).data_h_cleaned);
-                gui.data(ii_sheet).data_dL_cleaned = ...
-                    diff(gui.data(ii_sheet).data_L_cleaned);
-                gui.data(ii_sheet).data_dh_cleaned(length(gui.data(ii_sheet).data_dh_cleaned)+1) = ...
-                    gui.data(ii_sheet).data_dh_cleaned(length(gui.data(ii_sheet).data_dh_cleaned));
-                gui.data(ii_sheet).data_dL_cleaned(length(gui.data(ii_sheet).data_dL_cleaned)+1) = ...
-                    gui.data(ii_sheet).data_dL_cleaned(length(gui.data(ii_sheet).data_dL_cleaned));
-                
-                % Calculation of 2nd difference = diff(diff(h)) = diff(h,2)
-                % Seconde derivative
-                gui.data(ii_sheet).data_ddh_cleaned = ...
-                    diff(gui.data(ii_sheet).data_dh_cleaned);
-                gui.data(ii_sheet).data_ddL_cleaned = ...
-                    diff(gui.data(ii_sheet).data_dL_cleaned);
-                gui.data(ii_sheet).data_ddh_cleaned(length(gui.data(ii_sheet).data_ddh_cleaned)+1) = ...
-                    gui.data(ii_sheet).data_ddh_cleaned(length(gui.data(ii_sheet).data_ddh_cleaned));
-                gui.data(ii_sheet).data_ddL_cleaned(length(gui.data(ii_sheet).data_ddL_cleaned)+1) = ...
-                    gui.data(ii_sheet).data_ddL_cleaned(length(gui.data(ii_sheet).data_ddL_cleaned));
-                
-                % Calculation of 3rd difference = diff(diff(diff(h))) = diff(h,3)
-                gui.data(ii_sheet).data_dddh_cleaned = ...
-                    diff(gui.data(ii_sheet).data_ddh_cleaned);
-                gui.data(ii_sheet).data_dddL_cleaned = ...
-                    diff(gui.data(ii_sheet).data_ddL_cleaned);
-                gui.data(ii_sheet).data_dddh_cleaned(length(gui.data(ii_sheet).data_dddh_cleaned)+1) = ...
-                    gui.data(ii_sheet).data_dddh_cleaned(length(gui.data(ii_sheet).data_dddh_cleaned));
-                gui.data(ii_sheet).data_dddL_cleaned(length(gui.data(ii_sheet).data_dddL_cleaned)+1) = ...
-                    gui.data(ii_sheet).data_dddL_cleaned(length(gui.data(ii_sheet).data_dddL_cleaned));
-                
-                if get(gui.handles.popinDet, 'Value') == 1 % Criterion #1
-                    
-                    data = gui.data(ii_sheet).data_dh_cleaned(:);
-                    peakData = data;
-                    
-                elseif get(gui.handles.popinDet, 'Value') == 2 % Criterion #2
-                    
-                    data = gui.data(ii_sheet).data_ddh_cleaned(:);
-                    peakData = data;
-                    
-                elseif get(gui.handles.popinDet, 'Value') == 3 % Criterion #3
-                    
-                    data = gui.data(ii_sheet).data_dddh_cleaned(:);
-                    peakData = data;
-                    
-                elseif get(gui.handles.popinDet, 'Value') == 4 % Criterion #4
-                    
-                    data = 1./(gui.data(ii_sheet).data_dL_cleaned(:)./gui.data(ii_sheet).data_dh_cleaned(:));
-                    peakData = data;
-                    
-                elseif get(gui.handles.popinDet, 'Value') == 5 % Criterion #5
-                    
-                    diffData = gui.data(ii_sheet).data_dL_cleaned(:)./gui.data(ii_sheet).data_dh_cleaned(:);
-                    diffData(length(diffData)+1) = diffData(length(diffData));
-                    data = diff(diffData)./gui.data(ii_sheet).data_dh_cleaned(:);
-                    peakData = -1./data;
-                    
-                elseif get(gui.handles.popinDet, 'Value') == 6 % Criterion #6
-                    
-                    data = gui.data(ii_sheet).data_dL_cleaned(:)./(gui.data(ii_sheet).data_dh_cleaned(:).*gui.data(ii_sheet).data_dh_cleaned(:));
-                    peakData = data;
-                    
+                [indices, signals] = detect_popin( ...
+                    gui.data(ii_sheet).data_h_cleaned, ...
+                    gui.data(ii_sheet).data_L_cleaned, ...
+                    get(gui.handles.popinDet, 'Value'), ...
+                    get(gui.handles.popinDeltaDet, 'Value'));
+                names = fieldnames(signals);
+                for field = 1:numel(names)
+                    gui.data(ii_sheet).(names{field}) = signals.(names{field});
                 end
-                
-                if get(gui.handles.popinDeltaDet, 'Value') == 1
-                    delta_data = max(data(isfinite(data))) - 2*nanmean(data); % Problem with infinite value when max is calculated
-                elseif get(gui.handles.popinDeltaDet, 'Value') == 2
-                    delta_data = max(data(isfinite(data))) - nanmean(data); % Problem with infinite value when max is calculated
-                elseif get(gui.handles.popinDeltaDet, 'Value') == 3
-                    delta_data = max(data(isfinite(data))) - nanmean(data)/2; % Problem with infinite value when max is calculated
-                elseif get(gui.handles.popinDeltaDet, 'Value') == 4
-                    delta_data = max(data(isfinite(data))); % Problem with infinite value when max is calculated
-                end
-                [maxpeak, minpeak] = peakdet(peakData, delta_data);
                 
                 % Attribution of pop-in indice(s) for each load-disp curve
                 % (for each Excel sheet)...
-                if size(maxpeak,1) ~= 0 && size(maxpeak,2) ~= 0
-                    gui.data(ii_sheet).num_popin_int = maxpeak(:, 1);
+                if ~isempty(indices)
+                    gui.data(ii_sheet).num_popin_int = indices;
                 else
                     delete(gui.handles.h_waitbar);
                     warndlg(['No pop-in detected on curve ', num2str(ii_sheet)]);
@@ -287,6 +220,12 @@ else
         OPTIONS = algoMinimization;
         
         % Calculations of the cumulative function
+        if any(strcmp(strtrim(Func), cellstr(FuncList(1:4, :)))) && any(xdata_init <= 0)
+            warning('PopIn:NonpositiveCriticalValues', ...
+                ['%d critical values are at or below zero. Weibull models use CDF = 0 ' ...
+                '(survival = 1) there; measured values are retained. Check the baseline, ' ...
+                'depth range and detection settings.'], nnz(xdata_init <= 0));
+        end
         if strcmp(Func, FuncList(1,:))
             weibull_cdf(OPTIONS, ...
                 [gui.results.xdata_init],[gui.results.ydata]);
@@ -304,6 +243,11 @@ else
                 [gui.results.xdata],[gui.results.ydata]);
         end
         gui = guidata(gcf); guidata(gcf, gui);
+        if gui.config.licenceFlag && gui.cumulativeFunction.exitflag <= 0
+            warning('PopIn:FitNotConverged', ...
+                'CDF fitting did not converge (exit flag %d). Treat the plotted fit as provisional. %s', ...
+                gui.cumulativeFunction.exitflag, gui.cumulativeFunction.output.message);
+        end
         
         %% Plot of L-h curves
         % Calculations of Hertzian displacement and Hertzian load
@@ -336,6 +280,7 @@ else
         %% Plot cumulative distribution curves
         plot_cdf;
         gui = guidata(gcf); guidata(gcf, gui);
+        gui = set_popin_analysis_ready(gcf, true);
         
     end
 end
