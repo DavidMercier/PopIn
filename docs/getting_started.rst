@@ -301,6 +301,22 @@ The new window has a **Mapped parameter** popup menu for:
   Review complete burst boundaries with **Pop-in energy / KIc** when needed.
 * Critical load and critical displacement at the first detected peak.
 
+.. figure:: ./_pictures/GUI_Mechanical_Map_Popin_Count.png
+   :width: 100%
+   :align: center
+   :alt: Pop-in count map with one pixel per imported curve in a 10-column by 5-row grid.
+
+   *Number of detected pop-ins for each curve. Pixel locations follow worksheet
+   order; the color scale encodes the count, not pop-in size.*
+
+.. figure:: ./_pictures/GUI_Mechanical_Map_Critical_Load.png
+   :width: 100%
+   :align: center
+   :alt: First-pop-in critical-load map with one pixel per imported curve in a 10-column by 5-row grid.
+
+   *First-pop-in critical load in mN for each curve. Gray pixels indicate an
+   unused location or an unavailable event value; a zero value means no event.*
+
 .. figure:: ./_pictures/GUI_Mechanical_Map.png
    :width: 100%
    :align: center

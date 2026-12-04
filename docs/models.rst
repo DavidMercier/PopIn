@@ -197,10 +197,37 @@ Confirm the start and end samples of the complete burst. The suggested start
 uses the first detected peak as a hint only; the end sample must be supplied.
 Derivative peaks are not automatic burst boundaries. The nonmodal input dialog
 allows zooming and inspecting the preview before confirming the interval.
+
+.. figure:: ./_pictures/GUI_Popin_Energy_Review.png
+   :width: 90%
+   :align: center
+   :alt: Load and displacement plotted against cleaned sample index, with a rapid displacement burst visible.
+
+   *Review both signals against the cleaned sample index. Select the full
+   displacement burst; detected peaks are hints, not event boundaries.*
+
 Click any **blue input label** to open its explanation in a separate help window.
 Each link explains the term, units, required values and how to obtain the input;
 opening help does not submit the form or change entered values. Help is included
 with the toolbox and does not require the documentation website to be published.
+
+.. figure:: ./_pictures/GUI_Popin_Energy_Inputs.png
+   :width: 100%
+   :align: center
+   :alt: Event and energy input form with start and end sample indices, optional energy and fracture inputs, and material assumptions.
+
+   *Enter sample indices and any independently justified physical inputs.
+   Leave unknown energy and fracture fields blank; prefilled material values
+   are for review, not validation of the fracture model.*
+
+.. figure:: ./_pictures/GUI_Popin_Energy_End_Sample_Help.png
+   :width: 100%
+   :align: center
+   :alt: Help explaining how to choose the end sample immediately after the complete displacement burst.
+
+   *The end-sample help explains that the full burst, including intermediate
+   samples, must be included. Penetration length is not crack length.*
+
 Samples are numbered after the current depth crop.
 Enter **whole-number sample indices**, not displacement values in nm: for example,
 samples ``39`` and ``41``, not their depths ``7.7997`` and ``17.8037``.
