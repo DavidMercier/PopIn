@@ -35,6 +35,15 @@ notebook is independent of MATLAB but does not implement the complete MATLAB
 GUI or all its models. See the `Python notebook guide <docs/getting_started.rst#python-notebook>`_
 for input format, limitations and interpretation.
 
+Related indentation toolboxes
+-----------------------------
+
+For related nanoindentation workflows, see the `NIMS toolbox
+<https://github.com/DavidMercier/NIMS>`_ for modulus and hardness analysis,
+including thin films and multilayer systems, and `TriDiMap
+<https://github.com/DavidMercier/TriDiMap>`_ for mapping spatial mechanical
+properties and analyzing heterogeneous materials.
+
 Authors
 ---------
 :Author: `David Mercier <david9684@gmail.com>`_ [1,2,3]
